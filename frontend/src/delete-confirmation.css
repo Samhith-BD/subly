@@ -1,0 +1,24 @@
+/* Subly in-app delete confirmation */
+.delete-backdrop{position:fixed;inset:0;z-index:1200;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(8,13,23,.68);backdrop-filter:blur(7px);animation:deleteFadeIn .18s ease-out}
+.delete-dialog{width:min(100%,460px);padding:30px;border:1px solid rgba(255,255,255,.12);border-radius:22px;background:var(--panel,#fff);color:var(--text,#17202e);box-shadow:0 24px 80px rgba(0,0,0,.28);animation:deletePopIn .2s ease-out}
+.delete-dialog-icon{width:52px;height:52px;display:grid;place-items:center;margin-bottom:20px;border-radius:16px;background:#fff0ef;color:#d84a45}
+.delete-dialog>.eyebrow{display:block;margin-bottom:8px;color:#d15b55;font-size:10px;font-weight:800;letter-spacing:1.5px}
+.delete-dialog h2{margin:0 0 10px;font-size:24px;line-height:1.2;letter-spacing:-.7px}
+.delete-dialog>p{margin:0;color:var(--muted,#78818f);font-size:14px;line-height:1.65}
+.delete-dialog-details{display:grid;grid-template-columns:1fr auto;gap:10px 16px;margin:22px 0;padding:16px;border:1px solid rgba(120,130,145,.16);border-radius:13px;background:rgba(120,130,145,.055);font-size:13px}
+.delete-dialog-details span{color:var(--muted,#78818f)}
+.delete-dialog-details strong{text-align:right;font-weight:700}
+.delete-dialog-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:24px}
+.delete-dialog-actions button{min-height:43px;padding:0 15px;border-radius:11px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;transition:transform .15s ease,opacity .15s ease,background .15s ease}
+.delete-dialog-actions button:hover:not(:disabled){transform:translateY(-1px)}
+.delete-dialog-actions button:disabled{opacity:.65;cursor:not-allowed}
+.delete-dialog-actions .secondary{border:1px solid rgba(120,130,145,.25);background:transparent;color:inherit}
+.delete-confirm-btn{border:1px solid #d84a45;background:#d84a45;color:white}
+.delete-confirm-btn:hover:not(:disabled){background:#c83e39}
+.subscription-actions .icon-btn[title^="Delete"]{color:#d65a55}
+.subscription-actions .icon-btn[title^="Delete"]:hover{background:#fff0ef;color:#c83e39}
+.delete-spinner{width:14px;height:14px;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;border-radius:50%;animation:deleteSpin .7s linear infinite}
+@keyframes deleteSpin{to{transform:rotate(360deg)}}
+@keyframes deleteFadeIn{from{opacity:0}to{opacity:1}}
+@keyframes deletePopIn{from{opacity:0;transform:translateY(8px) scale(.98)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-width:520px){.delete-dialog{padding:23px 20px;border-radius:18px}.delete-dialog h2{font-size:21px}.delete-dialog-actions{flex-direction:column-reverse}.delete-dialog-actions button{width:100%}}
