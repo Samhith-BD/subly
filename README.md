@@ -1,121 +1,127 @@
-# Subly — Subscription Tracker
+# Subly — Subscription Manager
 
-Subly is a subscription-tracking application built with an Express and MongoDB backend and a React frontend. It provides account registration and sign-in, a dashboard for viewing recurring subscriptions, subscription creation, renewal summaries, and a scheduled reminder workflow using Upstash Workflow.
+Subly is a full-stack subscription management application that helps users keep track of recurring payments in one place. It provides account authentication, subscription management, a dashboard for monitoring recurring expenses, and personal settings.
 
-> **Project status:** The frontend is implemented against the API routes that currently have working controller logic. Several backend routes in this repository are placeholders (including subscription update/delete/cancel and upcoming-renewal endpoints), so those actions are intentionally not presented as working UI features yet.
+> **Project status:** Subly is under active development. Some integrations and notification-delivery features may still require configuration or further implementation. Check the source code and environment variables in your current branch before deploying.
 
 ## Features
 
-### Frontend
-- Responsive dashboard for desktop and mobile.
-- Sign-up and sign-in screens.
-- Authenticated API requests using the JWT bearer token.
-- Subscription list with search and status filtering.
-- Monthly recurring-spend estimate, active-subscription count, and upcoming-renewal summary.
-- Add-subscription form with name, amount, currency, billing frequency, category, and start date.
-- Renewal list ordered by renewal date.
-- Sign-out by clearing the locally stored session.
+### Authentication and accounts
+- User registration and sign-in.
+- JWT-based authentication for protected API requests.
+- Password hashing with `bcryptjs`.
+- User-specific subscription data, so accounts see their own subscriptions.
+- Logout and session handling on the frontend.
 
-### Backend
-- REST API built with Node.js and Express.
-- MongoDB persistence through Mongoose.
-- JWT-based authentication and password hashing with bcryptjs.
-- Subscription creation and retrieval.
-- Upstash Workflow integration for scheduled renewal reminder steps.
-- Arcjet middleware/configuration is included, but its middleware is currently commented out in `app.js`.
+### Subscription management
+- Add and view subscriptions.
+- Edit and delete subscriptions.
+- Track subscription amount, currency, billing frequency, category, and dates.
+- Search and filter subscriptions by status.
+- View all subscriptions in a dedicated section.
+- Track active, cancelled, and expired subscriptions.
+
+### Dashboard
+- Overview of subscriptions and recurring spending.
+- Monthly spending estimate.
+- Subscription counts and renewal information.
+- Quick navigation to subscription sections.
+
+### Settings
+- Update profile details.
+- Change account password.
+- Configure regional preferences such as currency, timezone, and date format.
+- Configure notification preferences and reminder settings.
+- Adjust appearance preferences.
+- Export subscription data as a CSV file.
+- Delete an account.
+
+### Renewal workflow
+- Upstash Workflow / QStash integration for subscription reminder workflows.
+- Reminder workflow steps can be scheduled ahead of a renewal.
+- Actual email delivery depends on the notification implementation and configuration in the current version.
 
 ## Tech stack
 
 | Layer | Technologies |
 |---|---|
-| Frontend | React 18, Vite, JavaScript, Lucide React, CSS |
-| Backend | Node.js, Express 4 |
+| Frontend | React, Vite, JavaScript, CSS |
+| Backend | Node.js, Express |
 | Database | MongoDB, Mongoose |
-| Authentication | JSON Web Tokens, bcryptjs |
+| Authentication | JSON Web Tokens (JWT), bcryptjs |
 | Workflow | Upstash Workflow / QStash |
-| Optional protection | Arcjet |
+| Security integration | Arcjet |
+| Utilities | Day.js, Lucide React |
 
 ## Project structure
 
+The project is organized into a backend at the repository root and a React frontend in `frontend/`.
+
 ```text
-Subscription/
-├── app.js
-├── config/
-│   ├── arcjet.js
-│   ├── env.js
-│   └── upstash.js
-├── controllers/
-│   ├── auth.controllers.js
-│   ├── subscrption.controllers.js
-│   ├── user.controllers.js
-│   └── workflow.controllers.js
-├── database/
-│   └── mongodb.js
-├── middleware/
-│   ├── archjet.middleware.js
-│   ├── auth.middleware.js
-│   └── error.middleware.js
-├── models/
-│   ├── subscription.model.js
-│   └── user.model.js
-├── routes/
-│   ├── auth.routes.js
-│   ├── subscription.routes.js
-│   ├── user.route.js
-│   └── workflow.routes.js
-└── frontend/
-    ├── index.html
-    ├── package.json
-    └── src/
-        ├── main.jsx
-        └── style.css
+subly/
+├── config/             # Environment and service configuration
+├── controllers/        # API controller logic
+├── database/           # MongoDB connection
+├── middleware/         # Authentication, error handling, security
+├── models/             # Mongoose models
+├── routes/             # Express API routes
+├── frontend/           # React + Vite application
+│   ├── src/
+│   ├── index.html
+│   └── package.json
+├── app.js              # Express application entry point
+├── package.json        # Backend dependencies and scripts
+└── README.md
 ```
 
-## Requirements
+Individual filenames may change as the project develops.
 
-- Node.js 18 or newer (Node.js 20 LTS recommended).
-- npm.
-- A MongoDB instance (local or hosted, such as MongoDB Atlas).
-- Upstash QStash credentials for the current subscription-creation workflow.
+## Prerequisites
 
-## Setup
+Before running Subly locally, install:
 
-### 1. Clone or extract the project
+- [Node.js](https://nodejs.org/) (Node.js 20 LTS is recommended).
+- npm (included with Node.js).
+- A MongoDB database, locally or through [MongoDB Atlas](https://www.mongodb.com/atlas).
+- An Upstash account and QStash credentials if you want to run the reminder workflow.
+
+## Getting started
+
+### 1. Clone the repository
 
 ```bash
-git clone <your-repository-url>
-cd Subscription
+git clone https://github.com/Samhith-BD/subly.git
+cd subly
 ```
 
 ### 2. Configure the backend
 
-Install backend dependencies:
+Install the backend dependencies from the project root:
 
 ```bash
 npm install
 ```
 
-Create a development environment file by copying the example:
+Create a local environment file using the variable names expected by `config/env.js`:
 
-```bash
-cp .env.example .env.development.local
+```text
+.env.development.local
 ```
 
-On Windows PowerShell:
+Add your own values. Typical configuration includes:
 
-```powershell
-Copy-Item .env.example .env.development.local
+```env
+PORT=5500
+NODE_ENV=development
+DB_URI=your_mongodb_connection_string
+JWT_SECRET=your_long_random_secret
+CLIENT_URL=http://localhost:5173
+QSTASH_URL=your_qstash_url
+QSTASH_TOKEN=your_qstash_token
+SERVER_URL=your_backend_callback_url
 ```
 
-Fill in the values in `.env.development.local`:
-
-- `DB_URI`: MongoDB connection string.
-- `JWT_SECRET`: a long, random secret used to sign access tokens.
-- `QSTASH_URL` and `QSTASH_TOKEN`: Upstash QStash credentials. These are needed because creating a subscription currently triggers a workflow.
-- `SERVER_URL`: publicly reachable backend URL used by the workflow callback. For local development, use the URL exposed by your local QStash development setup or a tunnel if required.
-- `CLIENT_URL`: frontend origin, normally `http://localhost:5173`.
-
-The backend loads `.env.<NODE_ENV>.local`; with `NODE_ENV=development`, it loads `.env.development.local`.
+Only include variables that are actually read by your current `config/env.js` and service configuration. Never commit this file or put real credentials in the README.
 
 ### 3. Start the backend
 
@@ -123,165 +129,110 @@ The backend loads `.env.<NODE_ENV>.local`; with `NODE_ENV=development`, it loads
 npm run dev
 ```
 
-The default backend port in the example is `5500`. Check the terminal for the database connection result. The API root is:
+The backend normally runs at:
 
 ```text
-http://localhost:5500/
+http://localhost:5500
 ```
 
-### 4. Start the Upstash local development server
+### 4. Configure and start the frontend
 
-In a separate terminal, from the project root, run:
-
-```bash
-npx @upstash/qstash-cli dev
-```
-
-Configure the matching QStash development URL/token in the backend environment. The workflow callback must be reachable by QStash.
-
-### 5. Start the frontend
-
-Open a new terminal:
+Open a second terminal:
 
 ```bash
 cd frontend
 npm install
 ```
 
-Create the frontend environment file:
-
-```bash
-cp .env.example .env
-```
-
-On Windows PowerShell:
-
-```powershell
-Copy-Item .env.example .env
-```
-
-Set `VITE_API_URL` if your backend is not running at the default address:
+Create a frontend `.env` file and set the API URL expected by the frontend:
 
 ```env
 VITE_API_URL=http://localhost:5500/api/v1
 ```
 
-Start Vite:
+Then start the Vite development server:
 
 ```bash
 npm run dev
 ```
 
-Open the URL printed by Vite (normally `http://localhost:5173`).
+Open the local URL printed by Vite (usually `http://localhost:5173`).
 
-## API reference
+### 5. Run the QStash development server (if using workflows)
 
-All routes are mounted below `/api/v1`.
+If the current backend configuration uses the local QStash development server, open another terminal at the project root and run:
 
-### Authentication
-
-| Method | Endpoint | Purpose | Current implementation |
-|---|---|---|---|
-| POST | `/auth/sign-up` | Create an account | Implemented |
-| POST | `/auth/sign-in` | Authenticate an account | Implemented |
-| POST | `/auth/sign-out` | Sign out | Controller is currently empty; frontend clears its local token |
-
-Sign-up request body:
-
-```json
-{
-  "name": "Alex Morgan",
-  "email": "alex@example.com",
-  "password": "a-secure-password"
-}
+```bash
+npx @upstash/qstash-cli dev
 ```
 
-Sign-in request body:
+Make sure the QStash URL, token, and callback URL match your local setup. The workflow callback must be reachable by QStash.
 
-```json
-{
-  "email": "alex@example.com",
-  "password": "a-secure-password"
-}
-```
+## Available scripts
 
-Successful authentication returns `data.token` and `data.user`. The frontend stores the token in local storage and sends it on protected requests as:
+### Backend (repository root)
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Start the backend with Nodemon |
+| `npm start` | Start the backend with Node.js |
+
+### Frontend (`frontend/`)
+
+| Command | Description |
+|---|---|
+| `npm run dev` | Start the Vite development server |
+| `npm run build` | Build the frontend for production |
+| `npm run preview` | Preview the production build (if configured in `frontend/package.json`) |
+
+## API overview
+
+The backend API is mounted under:
 
 ```text
-Authorization: Bearer <token>
+/api/v1
 ```
 
-### Subscriptions
+Main API areas include:
 
-| Method | Endpoint | Purpose | Current implementation |
-|---|---|---|---|
-| GET | `/subscriptions` | List subscriptions | Implemented; protected |
-| GET | `/subscriptions/:id` | Get one subscription | Implemented; protected |
-| POST | `/subscriptions` | Create a subscription and trigger its reminder workflow | Implemented; protected |
-| GET | `/subscriptions/user/:id` | List a user's subscriptions | Implemented; protected |
-| PUT | `/subscriptions/:id` | Update a subscription | Placeholder response only |
-| DELETE | `/subscriptions/:id` | Delete a subscription | Placeholder response only |
-| PUT | `/subscriptions/:id/cancel` | Cancel a subscription | Placeholder response only |
-| GET | `/subscriptions/upcoming-renewals` | Get upcoming renewals | Placeholder response only |
+| Area | Purpose |
+|---|---|
+| `/auth` | Registration, sign-in, and authentication |
+| `/users` | User-related operations |
+| `/subscriptions` | Create, retrieve, update, and delete subscriptions |
+| `/settings` | Profile, password, preferences, export, and account settings |
+| `/workflows` | Workflow callbacks and renewal reminders |
 
-Example create-subscription body:
+For exact endpoint paths, HTTP methods, request bodies, and authorization requirements, refer to the route files in `routes/`. The API may evolve as new features are added.
 
-```json
-{
-  "name": "Music Premium",
-  "price": 199,
-  "currency": "INR",
-  "frequency": "monthly",
-  "category": "entertainment",
-  "startDate": "2026-12-01T00:00:00.000Z"
-}
-```
+## Security notes
 
-Allowed currencies: `INR`, `USD`, `EUR`.
-
-Allowed frequencies: `daily`, `weekly`, `monthly`, `yearly`.
-
-Allowed categories: `sports`, `entertainment`, `games`, `finance`, `political`, `lifestyle`, `technology`, `others`.
-
-Allowed statuses: `active`, `cancelled`, `expired`.
-
-### Users and workflows
-
-| Method | Endpoint | Purpose | Current implementation |
-|---|---|---|---|
-| GET | `/users` | List users | Implemented; protected |
-| GET | `/users/:id` | Get a user | Implemented; protected |
-| POST | `/workflows/subscription/reminder` | Upstash reminder workflow callback | Implemented |
-
-The reminder workflow checks the subscription and schedules reminder steps for 7, 5, 3, and 1 day before renewal. In the current controller, the reminder steps are logged/executed as workflow steps; actual email delivery is not implemented yet.
-
-## Important implementation notes
-
-- The dashboard's monthly commitment is a frontend estimate. It normalizes daily, weekly, monthly, and yearly prices into an approximate monthly amount. It is not an accounting statement.
-- The current subscription model derives a renewal date when one is not supplied.
-- The existing backend's update, delete, cancel, and upcoming-renewal routes return placeholder data. Implement controller logic before exposing those actions in the UI.
-- The current `signOut` controller is empty. The frontend signs out locally by removing its stored JWT and user data.
-- The frontend uses `VITE_API_URL`; Vite environment variables must be prefixed with `VITE_`.
+- Keep `.env`, `.env.*.local`, and frontend `.env` files out of Git.
+- Never commit MongoDB connection strings, JWT secrets, QStash tokens, or other credentials.
+- Use a strong, unique JWT secret.
+- Configure CORS with the exact frontend origin used in deployment.
+- Use HTTPS in production.
+- If a credential is accidentally pushed to a public repository, revoke or rotate it immediately. Removing it in a later commit does not make the exposed credential safe.
 
 ## Production build
 
-Build the frontend:
+Build the frontend from its directory:
 
 ```bash
 cd frontend
 npm run build
 ```
 
-The production bundle is generated in `frontend/dist`. Deploy the frontend and backend separately (or configure a static hosting/reverse proxy), set the production API URL, configure CORS with the deployed frontend origin, and use production MongoDB and Upstash credentials.
+Deploy the frontend and backend using your preferred hosting providers. Before deployment, configure production environment variables, the frontend API URL, CORS origin, MongoDB connection, and any required workflow credentials.
 
-## Security
+## Contributing
 
-- Never commit `.env`, `.env.*.local`, database connection strings, JWT secrets, QStash tokens, or access tokens.
-- Use a strong unique `JWT_SECRET` in each environment.
-- Use HTTPS in production.
-- Restrict `CLIENT_URL` to the actual frontend origin.
-- If credentials have ever been shared in an archive or repository, rotate/revoke them before deploying.
+Subly is an ongoing project. Suggestions, bug reports, and improvements are welcome through GitHub Issues or Pull Requests.
 
 ## License
 
-No license is currently specified. Add a `LICENSE` file if you intend to distribute this project.
+No license has been added yet. Unless a license is included in the repository, the project remains under its default copyright; reuse and redistribution are not automatically permitted.
+
+---
+
+**Repository:** [Samhith-BD/subly](https://github.com/Samhith-BD/subly)
