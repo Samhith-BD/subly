@@ -18,29 +18,23 @@ const app = express();
 const configuredClientUrl = process.env.CLIENT_URL?.replace(/\/$/, '');
 const allowedVercelFrontendOrigin = /^https:\/\/subly-deploy(?:-[a-z0-9-]+)?-samhith-bd\.vercel\.app$/i;
 
-const corsOptions = {
-  origin(origin, callback) {
-    // Requests without an Origin header (e.g. server-to-server/health checks)
-    // are not browser CORS requests.
-    if (!origin) return callback(null, true);
+const allowedOrigins = [
+    'http://localhost:5173',
+    'http://127.0.0.1:5173',
+    process.env.CLIENT_URL
+].filter(Boolean);
 
-    const normalizedOrigin = origin.replace(/\/$/, '');
-    const isConfiguredOrigin = normalizedOrigin === configuredClientUrl;
-    const isSublyVercelDeployment = allowedVercelFrontendOrigin.test(normalizedOrigin);
+app.use(cors({
+    origin: function (origin, callback) {
+        if (!origin || allowedOrigins.includes(origin)) {
+            callback(null, true);
+        } else {
+            callback(new Error('Not allowed by CORS'));
+        }
+    },
+    credentials: true
+}));
 
-    if (isConfiguredOrigin || isSublyVercelDeployment) {
-      return callback(null, true);
-    }
-
-    return callback(new Error(`CORS blocked origin: ${origin}`));
-  },
-  credentials: true,
-  methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
-};
-
-app.use(cors(corsOptions));
-app.options('*', cors(corsOptions));
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
