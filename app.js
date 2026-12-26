@@ -13,7 +13,35 @@ import arcjetMiddleware from './middleware/arcjet.middleware.js';
 
 const app = express();
 
-app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:5173', credentials: true }));
+// Allow the configured production frontend and this Vercel frontend project's
+// deployment URLs (preview URLs change with each deployment).
+const configuredClientUrl = process.env.CLIENT_URL?.replace(/\/$/, '');
+const allowedVercelFrontendOrigin = /^https:\/\/subly-deploy(?:-[a-z0-9-]+)?-samhith-bd\.vercel\.app$/i;
+
+const corsOptions = {
+  origin(origin, callback) {
+    // Requests without an Origin header (e.g. server-to-server/health checks)
+    // are not browser CORS requests.
+    if (!origin) return callback(null, true);
+
+    const normalizedOrigin = origin.replace(/\/$/, '');
+    const isConfiguredOrigin = normalizedOrigin === configuredClientUrl;
+    const isSublyVercelDeployment = allowedVercelFrontendOrigin.test(normalizedOrigin);
+
+    if (isConfiguredOrigin || isSublyVercelDeployment) {
+      return callback(null, true);
+    }
+
+    return callback(new Error(`CORS blocked origin: ${origin}`));
+  },
+  credentials: true,
+  methods: ['GET', 'HEAD', 'PUT', 'PATCH', 'POST', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+};
+
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions));
+
 app.use(express.json());
 app.use(express.urlencoded({ extended: false }));
 app.use(cookieParser());
@@ -32,7 +60,7 @@ app.get('/', (req, res) => {
 });
 
 app.listen(PORT, async () => {
-  console.log(`Subscription tracker running on http://localhost:${PORT}`);
+  console.log(`Subscription tracker running on port ${PORT}`);
   await connectionToDatabase();
 });
 
