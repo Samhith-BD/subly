@@ -3,6 +3,7 @@ import mongoose from 'mongoose';
 import User from '../models/user.model.js';
 import Settings from '../models/settings.model.js';
 import Subscription from '../models/subscription.model.js';
+import sendEmail from '../utility/email.js';
 
 const publicUser = user => ({
   id: user._id,
@@ -111,6 +112,29 @@ export const updateSettings = async (req, res, next) => {
       { new: true, upsert: true, setDefaultsOnInsert: true, runValidators: true }
     );
     res.status(200).json({ success: true, message: 'Settings updated successfully.', data: settings });
+  } catch (error) {
+    next(error);
+  }
+};
+
+export const sendTestEmail = async (req, res, next) => {
+  try {
+    const recipient = req.user?.email;
+    if (!recipient) {
+      return res.status(400).json({ success: false, message: 'Your account does not have an email address.' });
+    }
+
+    const safeName = String(req.user.name || 'there').replace(/[&<>"']/g, character => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    }[character]));
+
+    await sendEmail({
+      to: recipient,
+      subject: 'Your Subly test email is working!',
+      html: `<div style="font-family:Arial,sans-serif;max-width:600px;margin:0 auto;color:#202124;line-height:1.6"><h2 style="color:#15966a">Email delivery is connected</h2><p>Hi ${safeName},</p><p>This is a test email from Subly. If you received this message, your Brevo email integration is working.</p><p>You'll receive renewal reminders according to the preferences saved in your Subly Settings.</p><p>— Team Subly</p></div>`,
+    });
+
+    res.status(200).json({ success: true, message: `Test email sent to ${recipient}. Check your inbox (and spam folder).` });
   } catch (error) {
     next(error);
   }

@@ -14,7 +14,11 @@ export const {
     QSTASH_URL,
     QSTASH_CURRENT_SIGNING_KEY,
     QSTASH_NEXT_SIGNING_KEY,
-    SERVER_URL
+    SERVER_URL,
+    BREVO_API_KEY,
+    BREVO_FROM_EMAIL,
+    BREVO_FROM_NAME,
+    CLIENT_URL
 
 
  } = process.env;
